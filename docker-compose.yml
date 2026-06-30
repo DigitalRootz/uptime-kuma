@@ -1,0 +1,32 @@
+# DigitalRootz — Uptime Kuma endpoint monitoring (Sprint 3)
+# Local:          http://127.0.0.1:3002
+# Tailscale Serve: https://digitalrootzlab-x8.tail87622f.ts.net:8444/
+name: uptime-kuma
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+volumes:
+  uptime_kuma_data: { name: uptime_kuma_data }
+
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: uptime-kuma
+    hostname: uptime-kuma
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "127.0.0.1:3002:3001"
+    volumes:
+      - uptime_kuma_data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:3001 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
